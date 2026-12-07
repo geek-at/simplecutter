@@ -26,11 +26,18 @@ npm install
 npm start
 
 # build it
-npm run dist:win
+npm run dist:win     # Windows ZIP
+npm run dist:linux   # Linux AppImage + DEB
 ```
 
 Windows builds bundle FFmpeg (`ffmpeg/bin`, stored in git LFS; refresh with `update_ffmpeg.sh`).
 Linux builds do not bundle FFmpeg and use `ffmpeg`/`ffprobe` from `PATH`.
+
+### Linux
+
+Tagged releases ship an `.AppImage` and a `.deb` (x64), and both auto-update from GitHub releases.
+FFmpeg must be installed on the system (the `.deb` pulls it in as a dependency when installed with `apt install ./DTA-Cutter-*.deb`).
+The AppImage updates itself in place; the `.deb` asks for your password to install the update.
 
 ### Version upgrade
 

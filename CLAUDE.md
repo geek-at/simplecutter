@@ -18,7 +18,7 @@ Syntax-check a file with `node -e "new (require('vm').Script)(require('fs').read
 
 1. Update version in `package.json`
 2. Commit and tag: `git tag v2.x.x`
-3. `git push && git push --tags` — triggers GitHub Actions (`.github/workflows/build.yml`) to build and publish a Windows release
+3. `git push && git push --tags` — triggers GitHub Actions (`.github/workflows/build.yml`) to build and publish the Windows release (NSIS + ZIP), then the Linux one (AppImage + DEB) into the same GitHub release. The Linux job `needs` the Windows job so they don't race to create the release.
 
 ## Architecture
 
@@ -45,6 +45,6 @@ This is a single-page Electron desktop app for cutting video clips with FFmpeg. 
 - The encoder probe (tiny real encode per candidate in `encoderCandidates()`, fixed preference order per platform) is the source of truth. OS adapter names (PowerShell CIM on Windows — `wmic` no longer exists on Win11 24H2+ — `lspci` on Linux) are only used for the label.
 - VAAPI (Linux) needs `-vaapi_device` plus `format=nv12,hwupload` at the end of the filter graph; both the probe and the render path do this.
 
-**FFmpeg binaries:** Windows builds ship `ffmpeg/bin/ffmpeg.exe` + `ffprobe.exe` (git LFS, refreshed with `update_ffmpeg.sh`; `ffplay.exe` is in the folder but excluded from packaging). Other platforms fall back to `ffmpeg`/`ffprobe` on `PATH`.
+**FFmpeg binaries:** Windows builds ship `ffmpeg/bin/ffmpeg.exe` + `ffprobe.exe` (git LFS, refreshed with `update_ffmpeg.sh`; `ffplay.exe` is in the folder but excluded from packaging). Other platforms fall back to `ffmpeg`/`ffprobe` on `PATH`. The `extraResources` entry lives under `build.win` so Linux packages don't pick up the `.exe` files; the DEB declares `ffmpeg` as a dependency (`build.deb.depends` replaces electron-builder's default list, so the defaults are repeated there).
 
-**Auto-updates** use `electron-updater` checking GitHub releases.
+**Auto-updates** use `electron-updater` checking GitHub releases. Windows reads `latest.yml`, Linux `latest-linux.yml`; on Linux the AppImage replaces itself, the DEB (detected via the `resources/package-type` file electron-builder writes) installs through `dpkg` with a pkexec/sudo prompt. The local `dist:*` scripts pass `--publish never`.

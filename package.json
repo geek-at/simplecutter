@@ -1,15 +1,15 @@
 {
   "name": "dta-cutter",
-  "version": "2.0.23",
+  "version": "2.0.24",
   "description": "A simple video cutter for gaming clips with multi-segment support",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder --linux && electron-builder --win -c.win.target=zip",
-    "dist:win": "electron-builder --win -c.win.target=zip",
-    "dist:linux": "electron-builder --linux",
-    "dist:all": "electron-builder --linux && electron-builder --win -c.win.target=zip"
+    "dist": "electron-builder --linux --publish never && electron-builder --win -c.win.target=zip --publish never",
+    "dist:win": "electron-builder --win -c.win.target=zip --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:all": "electron-builder --linux --publish never && electron-builder --win -c.win.target=zip --publish never"
   },
   "keywords": [
     "ffmpeg",
@@ -33,18 +33,6 @@
     "appId": "electron.app.dta-cutter",
     "productName": "DTA Cutter",
     "copyright": "Copyright © 2024 Haschek Solutions",
-    "extraResources": [
-      {
-        "from": "ffmpeg",
-        "to": "ffmpeg",
-        "filter": [
-          "bin/ffmpeg",
-          "bin/ffmpeg.exe",
-          "bin/ffprobe",
-          "bin/ffprobe.exe"
-        ]
-      }
-    ],
     "files": [
       "main.js",
       "renderer.js",
@@ -58,14 +46,28 @@
       "target": [
         {
           "target": "nsis",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         },
         {
           "target": "zip",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
-      "icon": "build/icon.ico"
+      "icon": "build/icon.ico",
+      "extraResources": [
+        {
+          "from": "ffmpeg",
+          "to": "ffmpeg",
+          "filter": [
+            "bin/ffmpeg.exe",
+            "bin/ffprobe.exe"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": true,
@@ -80,9 +82,37 @@
       "icon": "build/icon.icns"
     },
     "linux": {
-      "target": ["AppImage", "deb"],
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "category": "Video",
-      "icon": "build/"
+      "icon": "build/",
+      "artifactName": "DTA-Cutter-${version}-${arch}.${ext}"
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0",
+        "libnotify4",
+        "libnss3",
+        "libxss1",
+        "libxtst6",
+        "xdg-utils",
+        "libatspi2.0-0",
+        "libuuid1",
+        "libsecret-1-0",
+        "ffmpeg"
+      ]
     },
     "publish": {
       "provider": "github",
